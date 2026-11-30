@@ -56,11 +56,22 @@ class SwipeScreen extends StatefulWidget {
 
 class _SwipeScreenState extends State<SwipeScreen> {
   int index = 0;
-  List profiles = [
-    {"name": "Meera, 22 - Delhi", "img": "https://i.pravatar.cc/400?img=5"},
-    {"name": "Aarav, 24 - Bhopal", "img": "https://i.pravatar.cc/400?img=12"},
-    {"name": "Priya, 21 - Mumbai", "img": "https://i.pravatar.cc/400?img=9"},
-  ];
+  List<Map<String, dynamic>> profiles = [];
+  bool loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchProfiles();
+  }
+
+  Future<void> fetchProfiles() async {
+    var data = await FirebaseFirestore.instance.collection('users').get();
+    setState(() {
+      profiles = data.docs.map((d) => d.data()).toList();
+      loading = false;
+    });
+  }
   void next(bool liked) {
   if (liked) {
     showDialog(context: context, builder: (_) => AlertDialog(title: Text("MATCH! ❤️"), content: Text(profiles[index]["name"] + " ne bhi tumhe like kiya!"), actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text("OK"))]));
@@ -73,13 +84,20 @@ class _SwipeScreenState extends State<SwipeScreen> {
 }
   @override
   Widget build(BuildContext context) {
+if (loading) {
+return Scaffold(body: Center(child: CircularProgressIndicator()));
+}
+if (profiles.isEmpty) {
+  return Scaffold(body: Center(child: Text("Koi profile nahi mila")));
+}
     return Scaffold(
       appBar: AppBar(title: Text("Saathiya"), backgroundColor: Colors.pink),
       body: Center(
         child: Column(
           children: [
-            Image.network(profiles[index]["img"], height: 400, width: 350),
-            Text(profiles[index]["name"], style: TextStyle(fontSize: 24)),
+            Image.network(profiles[index]["photoUrl"] ?? "https://i.pravatar.cc/400?img=5", height: 400, width: 350),
+            Text("${profiles[index]["name"]}, ${profiles[index]["age"]} - ${profiles[index]["city"]}", style: TextStyle(fontSize: 24)),
+            Text(profiles[index]["bio"] ?? "", style: TextStyle(fontSize: 18)),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               ElevatedButton(onPressed: () => next(false), child: Text("Pass ❌")),
               SizedBox(width: 20),
