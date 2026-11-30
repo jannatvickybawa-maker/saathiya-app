@@ -11,29 +11,20 @@ workflows:
         script: |
           python3 << 'PY'
           import pathlib
-          root = pathlib.Path('android/app/build.gradle.kts')
+          root = pathlib.Path('android/build.gradle.kts')
           if root.exists():
             t = root.read_text()
             if 'com.google.gms.google-services' not in t:
-              t = t.replace('id("com.android.application")', 'id("com.android.application")\n    id("com.google.gms.google-services")')
+              t = t.replace('plugins {', 'plugins {\n    id("com.google.gms.google-services") version "4.4.2" apply false', 1)
               root.write_text(t)
             print(root.read_text())
-          else:
-            app = pathlib.Path('android/app/build.gradle')
+          app = pathlib.Path('android/app/build.gradle.kts')
+          if app.exists():
             t = app.read_text()
-            if 'google-services' not in t:
-              app.write_text(t + "\napply plugin: 'com.google.gms.google-services'\n")
-          for name in ['android/build.gradle.kts', 'android/build.gradle']:
-            p = pathlib.Path(name)
-            if p.exists():
-              t = p.read_text()
-              if 'google-services' not in t:
-                if name.endswith('.kts'):
-                  t = t.replace('dependencies {', 'dependencies {\n        classpath("com.google.gms:google-services:4.4.2")')
-                else:
-                  t = t.replace('dependencies {', "dependencies {\n        classpath 'com.google.gms:google-services:4.4.2'")
-                p.write_text(t)
-              print('patched', name)
+            if 'com.google.gms.google-services' not in t:
+              t = t.replace('id("com.android.application")', 'id("com.android.application")\n    id("com.google.gms.google-services")')
+              app.write_text(t)
+            print(app.read_text())
           PY
       - name: Get dependencies
         script: flutter pub get
