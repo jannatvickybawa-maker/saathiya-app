@@ -20,7 +20,15 @@ class SaathiyaApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Saathiya',
       theme: ThemeData.dark(),
-      home: LoginScreen(),
+      home: StreamBuilder<User?>(
+        stream: FirebaseAuth.instance.authStateChanges(),
+        builder: (context, snapshot) {
+          if (snapshot.hasData) {
+            return SwipeScreen();
+          }
+          return SplashScreen();
+        },
+      ),
     );
   }
 }
