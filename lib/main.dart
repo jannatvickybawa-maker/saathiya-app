@@ -165,6 +165,11 @@ if (profiles.isEmpty) {
   backgroundColor: Colors.pink,
   actions: [
     IconButton(
+  icon: Icon(Icons.person),
+  onPressed: () {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => EditProfileScreen()));
+  },
+),
       icon: Icon(Icons.logout),
       onPressed: () async {
         await FirebaseAuth.instance.signOut();
