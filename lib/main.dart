@@ -100,7 +100,18 @@ if (profiles.isEmpty) {
   return Scaffold(body: Center(child: Text("Koi profile nahi mila")));
 }
     return Scaffold(
-      appBar: AppBar(title: Text("Saathiya"), backgroundColor: Colors.pink),
+    appBar: AppBar(
+  title: Text("Saathiya"),
+  backgroundColor: Colors.pink,
+  actions: [
+    IconButton(
+      icon: Icon(Icons.logout),
+      onPressed: () async {
+        await FirebaseAuth.instance.signOut();
+      },
+    )
+  ],
+),
       body: Center(
         child: Column(
           children: [
