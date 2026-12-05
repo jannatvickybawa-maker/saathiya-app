@@ -170,6 +170,7 @@ if (profiles.isEmpty) {
     Navigator.push(context, MaterialPageRoute(builder: (_) => EditProfileScreen()));
   },
 ),
+   IconButton(
       icon: Icon(Icons.logout),
       onPressed: () async {
         await FirebaseAuth.instance.signOut();
@@ -190,8 +191,8 @@ if (profiles.isEmpty) {
             ])
           ],
         ),
-      ),
-    );
+      
+    ));
   }
 }
 class FinishScreen extends StatelessWidget {
