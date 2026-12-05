@@ -71,7 +71,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final cityCtrl = TextEditingController();
   final bioCtrl = TextEditingController();
   bool loading = true;
-
+  String photoUrl = '';
+  bool loadingPhoto = false;
+  
   @override
   void initState() {
     super.initState();
@@ -86,10 +88,25 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       ageCtrl.text = doc['age']?.toString() ?? '';
       cityCtrl.text = doc['city'] ?? '';
       bioCtrl.text = doc['bio'] ?? '';
+      photoUrl = doc['photoUrl'] ?? '';
     }
     setState(() => loading = false);
   }
-
+  Future<void> pickPhoto() async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(source: ImageSource.gallery);
+    if (picked == null) return;
+    setState(() => loadingPhoto = true);
+    try {
+      final uid = FirebaseAuth.instance.currentUser!.uid;
+      final ref = FirebaseStorage.instance.ref().child('profile/$uid.jpg');
+      await ref.putFile(File(picked.path));
+      photoUrl = await ref.getDownloadURL();
+    } catch (e) {
+      photoUrl = '';
+    }
+    setState(() => loadingPhoto = false);
+  }
   Future<void> saveProfile() async {
     final uid = FirebaseAuth.instance.currentUser!.uid;
     await FirebaseFirestore.instance.collection('users').doc(uid).set({
@@ -97,6 +114,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       'age': int.tryParse(ageCtrl.text) ?? 0,
       'city': cityCtrl.text.trim(),
       'bio': bioCtrl.text.trim(),
+      'photoUrl': photoUrl,
     }, SetOptions(merge: true));
     Navigator.pop(context);
   }
@@ -107,8 +125,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       appBar: AppBar(title: Text("Meri Profile"), backgroundColor: Colors.pink),
       body: loading ? Center(child: CircularProgressIndicator()) : Padding(
         padding: EdgeInsets.all(20),
-        child: Column(
+          child: SingleChildScrollView(
+            child: Column(
           children: [
+                        Center(
+              child: GestureDetector(
+                onTap: loadingPhoto ? null : pickPhoto,
+                child: CircleAvatar(
+                  radius: 50,
+                  backgroundColor: Colors.grey[300],
+                  backgroundImage: photoUrl.isNotEmpty ? NetworkImage(photoUrl) : null,
+                  child: photoUrl.isEmpty ? Icon(Icons.person, size: 50) : null,
+                ),
+              ),
+            ),
+            SizedBox(height: 10),
+            Text(loadingPhoto ? "Photo upload ho raha hai..." : "Photo ke liye dabao", style: TextStyle(color: Colors.pink)),
+            SizedBox(height: 20),
             TextField(controller: nameCtrl, decoration: InputDecoration(labelText: "Naam")),
             TextField(controller: ageCtrl, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: "Umar")),
             TextField(controller: cityCtrl, decoration: InputDecoration(labelText: "City")),
