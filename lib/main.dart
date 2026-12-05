@@ -57,7 +57,67 @@ class SplashScreen extends StatelessWidget {
     );
   }
 }
+class EditProfileScreen extends StatefulWidget {
+  @override
+  State<EditProfileScreen> createState() => _EditProfileScreenState();
+}
 
+class _EditProfileScreenState extends State<EditProfileScreen> {
+  final nameCtrl = TextEditingController();
+  final ageCtrl = TextEditingController();
+  final cityCtrl = TextEditingController();
+  final bioCtrl = TextEditingController();
+  bool loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    loadProfile();
+  }
+
+  Future<void> loadProfile() async {
+    final uid = FirebaseAuth.instance.currentUser!.uid;
+    final doc = await FirebaseFirestore.instance.collection('users').doc(uid).get();
+    if (doc.exists) {
+      nameCtrl.text = doc['name'] ?? '';
+      ageCtrl.text = doc['age']?.toString() ?? '';
+      cityCtrl.text = doc['city'] ?? '';
+      bioCtrl.text = doc['bio'] ?? '';
+    }
+    setState(() => loading = false);
+  }
+
+  Future<void> saveProfile() async {
+    final uid = FirebaseAuth.instance.currentUser!.uid;
+    await FirebaseFirestore.instance.collection('users').doc(uid).set({
+      'name': nameCtrl.text.trim(),
+      'age': int.tryParse(ageCtrl.text) ?? 0,
+      'city': cityCtrl.text.trim(),
+      'bio': bioCtrl.text.trim(),
+    }, SetOptions(merge: true));
+    Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text("Meri Profile"), backgroundColor: Colors.pink),
+      body: loading ? Center(child: CircularProgressIndicator()) : Padding(
+        padding: EdgeInsets.all(20),
+        child: Column(
+          children: [
+            TextField(controller: nameCtrl, decoration: InputDecoration(labelText: "Naam")),
+            TextField(controller: ageCtrl, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: "Umar")),
+            TextField(controller: cityCtrl, decoration: InputDecoration(labelText: "City")),
+            TextField(controller: bioCtrl, decoration: InputDecoration(labelText: "Bio - Apne baare me likho")),
+            SizedBox(height: 20),
+            ElevatedButton(onPressed: saveProfile, child: Text("Save Karo")),
+          ],
+        ),
+      ),
+    );
+  }
+}
 class SwipeScreen extends StatefulWidget {
   @override
   _SwipeScreenState createState() => _SwipeScreenState();
