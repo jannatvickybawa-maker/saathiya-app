@@ -93,16 +93,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     }
     setState(() => loading = false);
   }
-  Future<void> pickPhoto() async {
+    Future<void> pickPhoto() async {
     final picker = ImagePicker();
-    final picked = await picker.pickImage(source: ImageSource.gallery);
+    final picked = await picker.pickImage(source: ImageSource.gallery, maxWidth: 600, imageQuality: 50);
     if (picked == null) return;
     setState(() => loadingPhoto = true);
     try {
-      final uid = FirebaseAuth.instance.currentUser!.uid;
-      final ref = FirebaseStorage.instance.ref().child('profile/$uid.jpg');
-      await ref.putFile(File(picked.path));
-      photoUrl = await ref.getDownloadURL();
+      final bytes = await picked.readAsBytes();
+      photoUrl = 'data:image/jpeg;base64,' + base64Encode(bytes);
     } catch (e) {
       photoUrl = '';
     }
